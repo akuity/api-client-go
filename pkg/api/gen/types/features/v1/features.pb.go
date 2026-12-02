@@ -375,8 +375,9 @@ type OrganizationFeatureGates struct {
 	// writes on large fleets. Ignored by Argo CD builds without the setting.
 	ArgocdReconciledAtHeartbeat *bool `protobuf:"varint,52,opt,name=argocd_reconciled_at_heartbeat,json=argocdReconciledAtHeartbeat,proto3,oneof" json:"argocd_reconciled_at_heartbeat,omitempty"`
 	// Lets Argo CD clusters and Kargo agents authenticate to the control plane
-	// with tokens issued by their own cluster. Off unless explicitly set to
-	// true; only checked when federation is enabled on a cluster or agent.
+	// with tokens issued by their own cluster. On unless the org sets it to false
+	// and its plan doesn't grant it, and always on for self-hosted; only checked
+	// when federation is enabled on a cluster or agent.
 	AgentFederation *bool `protobuf:"varint,53,opt,name=agent_federation,json=agentFederation,proto3,oneof" json:"agent_federation,omitempty"`
 }
 
