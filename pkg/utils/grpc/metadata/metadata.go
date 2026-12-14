@@ -46,7 +46,8 @@ const (
 	// forwarder turns it into Location. It is never copied to the client as is.
 	redirectMetadataKey = "x-akuity-redirect"
 
-	UserTokenHeader = userTokenMetadataKey
+	UserTokenHeader    = userTokenMetadataKey
+	RefreshTokenHeader = refreshTokenMetadataKey
 
 	RequestOriginMCP = "mcp"
 )

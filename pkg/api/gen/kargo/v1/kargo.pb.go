@@ -3537,7 +3537,12 @@ type KargoArgoCDUIConfig struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	// Whether write operations are permitted through the proxy using IDP group claims.
+	// Use each Kargo user's identity provider groups to check their Argo CD
+	// permissions. This covers write operations in the embedded Argo CD UI and on
+	// Kubernetes resources in Insights. In AI Agents, the same permissions apply
+	// when users approve Argo CD or Kubernetes changes. Group mapping is off by
+	// default, and these operations are refused while it is off. Kargo and Argo CD
+	// must share the same identity provider.
 	IdpGroupsMapping bool `protobuf:"varint,2,opt,name=idp_groups_mapping,json=idpGroupsMapping,proto3" json:"idp_groups_mapping,omitempty"`
 }
 

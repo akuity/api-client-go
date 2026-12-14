@@ -7,7 +7,6 @@ require (
 	github.com/gin-gonic/gin v1.10.0
 	github.com/google/go-cmp v0.7.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.21.0
-	github.com/pkg/errors v0.9.1
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/genproto v0.0.0-20240808171019-573a1156607a
 	google.golang.org/genproto/googleapis/api v0.0.0-20240808171019-573a1156607a

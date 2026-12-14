@@ -30,6 +30,7 @@ type ExtensionServiceGatewayClient interface {
 	GetKargoAnalysisLogs(context.Context, *GetKargoAnalysisLogsRequest) (<-chan *httpbody.HttpBody, <-chan error, error)
 	ListAuditRecordForKargoProjects(context.Context, *ListAuditRecordForKargoProjectsRequest) (*ListAuditRecordForKargoProjectsResponse, error)
 	ListFreightHistory(context.Context, *ListFreightHistoryRequest) (*ListFreightHistoryResponse, error)
+	ListFreights(context.Context, *ListFreightsRequest) (*ListFreightsResponse, error)
 }
 
 func NewExtensionServiceGatewayClient(c gateway.Client) ExtensionServiceGatewayClient {
@@ -102,4 +103,10 @@ func (c *extensionServiceGatewayClient) ListFreightHistory(ctx context.Context, 
 	gwReq := c.gwc.NewRequest("POST", "/ext-api/v1/kargo/extensions/freight-history")
 	gwReq.SetBody(req)
 	return gateway.DoRequest[ListFreightHistoryResponse](ctx, gwReq)
+}
+
+func (c *extensionServiceGatewayClient) ListFreights(ctx context.Context, req *ListFreightsRequest) (*ListFreightsResponse, error) {
+	gwReq := c.gwc.NewRequest("POST", "/ext-api/v1/kargo/extensions/freights")
+	gwReq.SetBody(req)
+	return gateway.DoRequest[ListFreightsResponse](ctx, gwReq)
 }
