@@ -23,6 +23,8 @@ const _ = grpc.SupportPackageIsVersion7
 
 const (
 	ArgoCDService_ListInstanceVersions_FullMethodName                  = "/akuity.argocd.v1.ArgoCDService/ListInstanceVersions"
+	ArgoCDService_ListOrganizationArgoCDVersions_FullMethodName        = "/akuity.argocd.v1.ArgoCDService/ListOrganizationArgoCDVersions"
+	ArgoCDService_ListOrganizationInstanceToolVersions_FullMethodName  = "/akuity.argocd.v1.ArgoCDService/ListOrganizationInstanceToolVersions"
 	ArgoCDService_ListInstances_FullMethodName                         = "/akuity.argocd.v1.ArgoCDService/ListInstances"
 	ArgoCDService_WatchInstances_FullMethodName                        = "/akuity.argocd.v1.ArgoCDService/WatchInstances"
 	ArgoCDService_CreateInstance_FullMethodName                        = "/akuity.argocd.v1.ArgoCDService/CreateInstance"
@@ -122,6 +124,14 @@ type ArgoCDServiceClient interface {
 	// Deprecated: Do not use.
 	// Deprecated: use akuity.system.v1.SystemService.ListArgoCDVersions.
 	ListInstanceVersions(ctx context.Context, in *ListInstanceVersionsRequest, opts ...grpc.CallOption) (*ListInstanceVersionsResponse, error)
+	// Lists the Argo CD versions an instance in the organization can run. Unlike
+	// akuity.system.v1.SystemService.ListArgoCDVersions, it lists only what the organization can
+	// run: in FIPS mode, only Akuity builds with an argocd-fips image.
+	ListOrganizationArgoCDVersions(ctx context.Context, in *ListOrganizationArgoCDVersionsRequest, opts ...grpc.CallOption) (*ListOrganizationArgoCDVersionsResponse, error)
+	// Lists the tool versions an Argo CD instance in the organization can use. Unlike
+	// akuity.system.v1.SystemService.ListArgoCDToolVersions, it lists only what the organization
+	// can run: in FIPS mode, only kustomize versions with a FIPS build.
+	ListOrganizationInstanceToolVersions(ctx context.Context, in *ListOrganizationInstanceToolVersionsRequest, opts ...grpc.CallOption) (*ListOrganizationInstanceToolVersionsResponse, error)
 	// Lists the Argo CD instances in an organization.
 	// Each instance includes its ID, name, hostname, version, cluster count, and health and reconciliation status.
 	ListInstances(ctx context.Context, in *ListInstancesRequest, opts ...grpc.CallOption) (*ListInstancesResponse, error)
@@ -279,6 +289,24 @@ func NewArgoCDServiceClient(cc grpc.ClientConnInterface) ArgoCDServiceClient {
 func (c *argoCDServiceClient) ListInstanceVersions(ctx context.Context, in *ListInstanceVersionsRequest, opts ...grpc.CallOption) (*ListInstanceVersionsResponse, error) {
 	out := new(ListInstanceVersionsResponse)
 	err := c.cc.Invoke(ctx, ArgoCDService_ListInstanceVersions_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *argoCDServiceClient) ListOrganizationArgoCDVersions(ctx context.Context, in *ListOrganizationArgoCDVersionsRequest, opts ...grpc.CallOption) (*ListOrganizationArgoCDVersionsResponse, error) {
+	out := new(ListOrganizationArgoCDVersionsResponse)
+	err := c.cc.Invoke(ctx, ArgoCDService_ListOrganizationArgoCDVersions_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *argoCDServiceClient) ListOrganizationInstanceToolVersions(ctx context.Context, in *ListOrganizationInstanceToolVersionsRequest, opts ...grpc.CallOption) (*ListOrganizationInstanceToolVersionsResponse, error) {
+	out := new(ListOrganizationInstanceToolVersionsResponse)
+	err := c.cc.Invoke(ctx, ArgoCDService_ListOrganizationInstanceToolVersions_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1286,6 +1314,14 @@ type ArgoCDServiceServer interface {
 	// Deprecated: Do not use.
 	// Deprecated: use akuity.system.v1.SystemService.ListArgoCDVersions.
 	ListInstanceVersions(context.Context, *ListInstanceVersionsRequest) (*ListInstanceVersionsResponse, error)
+	// Lists the Argo CD versions an instance in the organization can run. Unlike
+	// akuity.system.v1.SystemService.ListArgoCDVersions, it lists only what the organization can
+	// run: in FIPS mode, only Akuity builds with an argocd-fips image.
+	ListOrganizationArgoCDVersions(context.Context, *ListOrganizationArgoCDVersionsRequest) (*ListOrganizationArgoCDVersionsResponse, error)
+	// Lists the tool versions an Argo CD instance in the organization can use. Unlike
+	// akuity.system.v1.SystemService.ListArgoCDToolVersions, it lists only what the organization
+	// can run: in FIPS mode, only kustomize versions with a FIPS build.
+	ListOrganizationInstanceToolVersions(context.Context, *ListOrganizationInstanceToolVersionsRequest) (*ListOrganizationInstanceToolVersionsResponse, error)
 	// Lists the Argo CD instances in an organization.
 	// Each instance includes its ID, name, hostname, version, cluster count, and health and reconciliation status.
 	ListInstances(context.Context, *ListInstancesRequest) (*ListInstancesResponse, error)
@@ -1438,6 +1474,12 @@ type UnimplementedArgoCDServiceServer struct {
 
 func (UnimplementedArgoCDServiceServer) ListInstanceVersions(context.Context, *ListInstanceVersionsRequest) (*ListInstanceVersionsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListInstanceVersions not implemented")
+}
+func (UnimplementedArgoCDServiceServer) ListOrganizationArgoCDVersions(context.Context, *ListOrganizationArgoCDVersionsRequest) (*ListOrganizationArgoCDVersionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListOrganizationArgoCDVersions not implemented")
+}
+func (UnimplementedArgoCDServiceServer) ListOrganizationInstanceToolVersions(context.Context, *ListOrganizationInstanceToolVersionsRequest) (*ListOrganizationInstanceToolVersionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListOrganizationInstanceToolVersions not implemented")
 }
 func (UnimplementedArgoCDServiceServer) ListInstances(context.Context, *ListInstancesRequest) (*ListInstancesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListInstances not implemented")
@@ -1736,6 +1778,42 @@ func _ArgoCDService_ListInstanceVersions_Handler(srv interface{}, ctx context.Co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArgoCDServiceServer).ListInstanceVersions(ctx, req.(*ListInstanceVersionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArgoCDService_ListOrganizationArgoCDVersions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOrganizationArgoCDVersionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArgoCDServiceServer).ListOrganizationArgoCDVersions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArgoCDService_ListOrganizationArgoCDVersions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArgoCDServiceServer).ListOrganizationArgoCDVersions(ctx, req.(*ListOrganizationArgoCDVersionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArgoCDService_ListOrganizationInstanceToolVersions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOrganizationInstanceToolVersionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArgoCDServiceServer).ListOrganizationInstanceToolVersions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArgoCDService_ListOrganizationInstanceToolVersions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArgoCDServiceServer).ListOrganizationInstanceToolVersions(ctx, req.(*ListOrganizationInstanceToolVersionsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3394,6 +3472,14 @@ var ArgoCDService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListInstanceVersions",
 			Handler:    _ArgoCDService_ListInstanceVersions_Handler,
+		},
+		{
+			MethodName: "ListOrganizationArgoCDVersions",
+			Handler:    _ArgoCDService_ListOrganizationArgoCDVersions_Handler,
+		},
+		{
+			MethodName: "ListOrganizationInstanceToolVersions",
+			Handler:    _ArgoCDService_ListOrganizationInstanceToolVersions_Handler,
 		},
 		{
 			MethodName: "ListInstances",

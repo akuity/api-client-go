@@ -27,6 +27,18 @@ type OrganizationServiceGatewayClient interface {
 	UninviteOrganizationMember(context.Context, *UninviteOrganizationMemberRequest) (*UninviteOrganizationMemberResponse, error)
 	RemoveOrganizationMember(context.Context, *RemoveOrganizationMemberRequest) (*RemoveOrganizationMemberResponse, error)
 	UpdateOrganizationMemberRole(context.Context, *UpdateOrganizationMemberRoleRequest) (*UpdateOrganizationMemberRoleResponse, error)
+	// Disables or enables a member. A disabled member keeps its role, team and
+	// workspace assignments but has no access to the organization. The last
+	// active owner cannot be disabled.
+	SetOrganizationMemberDisabled(context.Context, *SetOrganizationMemberDisabledRequest) (*SetOrganizationMemberDisabledResponse, error)
+	// Lists the tokens an identity provider can use to provision the
+	// organization over SCIM. Secrets are not returned.
+	ListSCIMTokens(context.Context, *ListSCIMTokensRequest) (*ListSCIMTokensResponse, error)
+	// Creates a SCIM token. The secret is returned once and cannot be read
+	// again. An organization can hold two tokens, so that one can be rotated.
+	CreateSCIMToken(context.Context, *CreateSCIMTokenRequest) (*CreateSCIMTokenResponse, error)
+	// Deletes a SCIM token. The identity provider using it is refused at once.
+	DeleteSCIMToken(context.Context, *DeleteSCIMTokenRequest) (*DeleteSCIMTokenResponse, error)
 	JoinOrganization(context.Context, *JoinOrganizationRequest) (*JoinOrganizationResponse, error)
 	RejectOrganization(context.Context, *RejectOrganizationRequest) (*RejectOrganizationResponse, error)
 	ListOrganizationAPIKeys(context.Context, *ListOrganizationAPIKeysRequest) (*ListOrganizationAPIKeysResponse, error)
@@ -330,6 +342,35 @@ func (c *organizationServiceGatewayClient) UpdateOrganizationMemberRole(ctx cont
 	gwReq.SetPathParam("member_id", fmt.Sprintf("%v", req.MemberId))
 	gwReq.SetBody(req)
 	return gateway.DoRequest[UpdateOrganizationMemberRoleResponse](ctx, gwReq)
+}
+
+func (c *organizationServiceGatewayClient) SetOrganizationMemberDisabled(ctx context.Context, req *SetOrganizationMemberDisabledRequest) (*SetOrganizationMemberDisabledResponse, error) {
+	gwReq := c.gwc.NewRequest("PUT", "/api/v1/organizations/{id}/members/{member_id}/disabled")
+	gwReq.SetPathParam("id", fmt.Sprintf("%v", req.Id))
+	gwReq.SetPathParam("member_id", fmt.Sprintf("%v", req.MemberId))
+	gwReq.SetBody(req)
+	return gateway.DoRequest[SetOrganizationMemberDisabledResponse](ctx, gwReq)
+}
+
+func (c *organizationServiceGatewayClient) ListSCIMTokens(ctx context.Context, req *ListSCIMTokensRequest) (*ListSCIMTokensResponse, error) {
+	gwReq := c.gwc.NewRequest("GET", "/api/v1/organizations/{organization_id}/scim/tokens")
+	gwReq.SetPathParam("organization_id", fmt.Sprintf("%v", req.OrganizationId))
+	return gateway.DoRequest[ListSCIMTokensResponse](ctx, gwReq)
+}
+
+func (c *organizationServiceGatewayClient) CreateSCIMToken(ctx context.Context, req *CreateSCIMTokenRequest) (*CreateSCIMTokenResponse, error) {
+	gwReq := c.gwc.NewRequest("POST", "/api/v1/organizations/{organization_id}/scim/tokens")
+	gwReq.SetPathParam("organization_id", fmt.Sprintf("%v", req.OrganizationId))
+	gwReq.SetBody(req)
+	return gateway.DoRequest[CreateSCIMTokenResponse](ctx, gwReq)
+}
+
+func (c *organizationServiceGatewayClient) DeleteSCIMToken(ctx context.Context, req *DeleteSCIMTokenRequest) (*DeleteSCIMTokenResponse, error) {
+	gwReq := c.gwc.NewRequest("DELETE", "/api/v1/organizations/{organization_id}/scim/tokens/{id}")
+	gwReq.SetPathParam("organization_id", fmt.Sprintf("%v", req.OrganizationId))
+	gwReq.SetPathParam("id", fmt.Sprintf("%v", req.Id))
+	gwReq.SetBody(req)
+	return gateway.DoRequest[DeleteSCIMTokenResponse](ctx, gwReq)
 }
 
 func (c *organizationServiceGatewayClient) JoinOrganization(ctx context.Context, req *JoinOrganizationRequest) (*JoinOrganizationResponse, error) {

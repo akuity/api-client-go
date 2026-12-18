@@ -34,6 +34,10 @@ const (
 	OrganizationService_UninviteOrganizationMember_FullMethodName           = "/akuity.organization.v1.OrganizationService/UninviteOrganizationMember"
 	OrganizationService_RemoveOrganizationMember_FullMethodName             = "/akuity.organization.v1.OrganizationService/RemoveOrganizationMember"
 	OrganizationService_UpdateOrganizationMemberRole_FullMethodName         = "/akuity.organization.v1.OrganizationService/UpdateOrganizationMemberRole"
+	OrganizationService_SetOrganizationMemberDisabled_FullMethodName        = "/akuity.organization.v1.OrganizationService/SetOrganizationMemberDisabled"
+	OrganizationService_ListSCIMTokens_FullMethodName                       = "/akuity.organization.v1.OrganizationService/ListSCIMTokens"
+	OrganizationService_CreateSCIMToken_FullMethodName                      = "/akuity.organization.v1.OrganizationService/CreateSCIMToken"
+	OrganizationService_DeleteSCIMToken_FullMethodName                      = "/akuity.organization.v1.OrganizationService/DeleteSCIMToken"
 	OrganizationService_JoinOrganization_FullMethodName                     = "/akuity.organization.v1.OrganizationService/JoinOrganization"
 	OrganizationService_RejectOrganization_FullMethodName                   = "/akuity.organization.v1.OrganizationService/RejectOrganization"
 	OrganizationService_ListOrganizationAPIKeys_FullMethodName              = "/akuity.organization.v1.OrganizationService/ListOrganizationAPIKeys"
@@ -196,6 +200,18 @@ type OrganizationServiceClient interface {
 	UninviteOrganizationMember(ctx context.Context, in *UninviteOrganizationMemberRequest, opts ...grpc.CallOption) (*UninviteOrganizationMemberResponse, error)
 	RemoveOrganizationMember(ctx context.Context, in *RemoveOrganizationMemberRequest, opts ...grpc.CallOption) (*RemoveOrganizationMemberResponse, error)
 	UpdateOrganizationMemberRole(ctx context.Context, in *UpdateOrganizationMemberRoleRequest, opts ...grpc.CallOption) (*UpdateOrganizationMemberRoleResponse, error)
+	// Disables or enables a member. A disabled member keeps its role, team and
+	// workspace assignments but has no access to the organization. The last
+	// active owner cannot be disabled.
+	SetOrganizationMemberDisabled(ctx context.Context, in *SetOrganizationMemberDisabledRequest, opts ...grpc.CallOption) (*SetOrganizationMemberDisabledResponse, error)
+	// Lists the tokens an identity provider can use to provision the
+	// organization over SCIM. Secrets are not returned.
+	ListSCIMTokens(ctx context.Context, in *ListSCIMTokensRequest, opts ...grpc.CallOption) (*ListSCIMTokensResponse, error)
+	// Creates a SCIM token. The secret is returned once and cannot be read
+	// again. An organization can hold two tokens, so that one can be rotated.
+	CreateSCIMToken(ctx context.Context, in *CreateSCIMTokenRequest, opts ...grpc.CallOption) (*CreateSCIMTokenResponse, error)
+	// Deletes a SCIM token. The identity provider using it is refused at once.
+	DeleteSCIMToken(ctx context.Context, in *DeleteSCIMTokenRequest, opts ...grpc.CallOption) (*DeleteSCIMTokenResponse, error)
 	JoinOrganization(ctx context.Context, in *JoinOrganizationRequest, opts ...grpc.CallOption) (*JoinOrganizationResponse, error)
 	RejectOrganization(ctx context.Context, in *RejectOrganizationRequest, opts ...grpc.CallOption) (*RejectOrganizationResponse, error)
 	ListOrganizationAPIKeys(ctx context.Context, in *ListOrganizationAPIKeysRequest, opts ...grpc.CallOption) (*ListOrganizationAPIKeysResponse, error)
@@ -499,6 +515,42 @@ func (c *organizationServiceClient) RemoveOrganizationMember(ctx context.Context
 func (c *organizationServiceClient) UpdateOrganizationMemberRole(ctx context.Context, in *UpdateOrganizationMemberRoleRequest, opts ...grpc.CallOption) (*UpdateOrganizationMemberRoleResponse, error) {
 	out := new(UpdateOrganizationMemberRoleResponse)
 	err := c.cc.Invoke(ctx, OrganizationService_UpdateOrganizationMemberRole_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizationServiceClient) SetOrganizationMemberDisabled(ctx context.Context, in *SetOrganizationMemberDisabledRequest, opts ...grpc.CallOption) (*SetOrganizationMemberDisabledResponse, error) {
+	out := new(SetOrganizationMemberDisabledResponse)
+	err := c.cc.Invoke(ctx, OrganizationService_SetOrganizationMemberDisabled_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizationServiceClient) ListSCIMTokens(ctx context.Context, in *ListSCIMTokensRequest, opts ...grpc.CallOption) (*ListSCIMTokensResponse, error) {
+	out := new(ListSCIMTokensResponse)
+	err := c.cc.Invoke(ctx, OrganizationService_ListSCIMTokens_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizationServiceClient) CreateSCIMToken(ctx context.Context, in *CreateSCIMTokenRequest, opts ...grpc.CallOption) (*CreateSCIMTokenResponse, error) {
+	out := new(CreateSCIMTokenResponse)
+	err := c.cc.Invoke(ctx, OrganizationService_CreateSCIMToken_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organizationServiceClient) DeleteSCIMToken(ctx context.Context, in *DeleteSCIMTokenRequest, opts ...grpc.CallOption) (*DeleteSCIMTokenResponse, error) {
+	out := new(DeleteSCIMTokenResponse)
+	err := c.cc.Invoke(ctx, OrganizationService_DeleteSCIMToken_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1985,6 +2037,18 @@ type OrganizationServiceServer interface {
 	UninviteOrganizationMember(context.Context, *UninviteOrganizationMemberRequest) (*UninviteOrganizationMemberResponse, error)
 	RemoveOrganizationMember(context.Context, *RemoveOrganizationMemberRequest) (*RemoveOrganizationMemberResponse, error)
 	UpdateOrganizationMemberRole(context.Context, *UpdateOrganizationMemberRoleRequest) (*UpdateOrganizationMemberRoleResponse, error)
+	// Disables or enables a member. A disabled member keeps its role, team and
+	// workspace assignments but has no access to the organization. The last
+	// active owner cannot be disabled.
+	SetOrganizationMemberDisabled(context.Context, *SetOrganizationMemberDisabledRequest) (*SetOrganizationMemberDisabledResponse, error)
+	// Lists the tokens an identity provider can use to provision the
+	// organization over SCIM. Secrets are not returned.
+	ListSCIMTokens(context.Context, *ListSCIMTokensRequest) (*ListSCIMTokensResponse, error)
+	// Creates a SCIM token. The secret is returned once and cannot be read
+	// again. An organization can hold two tokens, so that one can be rotated.
+	CreateSCIMToken(context.Context, *CreateSCIMTokenRequest) (*CreateSCIMTokenResponse, error)
+	// Deletes a SCIM token. The identity provider using it is refused at once.
+	DeleteSCIMToken(context.Context, *DeleteSCIMTokenRequest) (*DeleteSCIMTokenResponse, error)
 	JoinOrganization(context.Context, *JoinOrganizationRequest) (*JoinOrganizationResponse, error)
 	RejectOrganization(context.Context, *RejectOrganizationRequest) (*RejectOrganizationResponse, error)
 	ListOrganizationAPIKeys(context.Context, *ListOrganizationAPIKeysRequest) (*ListOrganizationAPIKeysResponse, error)
@@ -2206,6 +2270,18 @@ func (UnimplementedOrganizationServiceServer) RemoveOrganizationMember(context.C
 }
 func (UnimplementedOrganizationServiceServer) UpdateOrganizationMemberRole(context.Context, *UpdateOrganizationMemberRoleRequest) (*UpdateOrganizationMemberRoleResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateOrganizationMemberRole not implemented")
+}
+func (UnimplementedOrganizationServiceServer) SetOrganizationMemberDisabled(context.Context, *SetOrganizationMemberDisabledRequest) (*SetOrganizationMemberDisabledResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetOrganizationMemberDisabled not implemented")
+}
+func (UnimplementedOrganizationServiceServer) ListSCIMTokens(context.Context, *ListSCIMTokensRequest) (*ListSCIMTokensResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListSCIMTokens not implemented")
+}
+func (UnimplementedOrganizationServiceServer) CreateSCIMToken(context.Context, *CreateSCIMTokenRequest) (*CreateSCIMTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateSCIMToken not implemented")
+}
+func (UnimplementedOrganizationServiceServer) DeleteSCIMToken(context.Context, *DeleteSCIMTokenRequest) (*DeleteSCIMTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteSCIMToken not implemented")
 }
 func (UnimplementedOrganizationServiceServer) JoinOrganization(context.Context, *JoinOrganizationRequest) (*JoinOrganizationResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method JoinOrganization not implemented")
@@ -2894,6 +2970,78 @@ func _OrganizationService_UpdateOrganizationMemberRole_Handler(srv interface{}, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OrganizationServiceServer).UpdateOrganizationMemberRole(ctx, req.(*UpdateOrganizationMemberRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizationService_SetOrganizationMemberDisabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetOrganizationMemberDisabledRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizationServiceServer).SetOrganizationMemberDisabled(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizationService_SetOrganizationMemberDisabled_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizationServiceServer).SetOrganizationMemberDisabled(ctx, req.(*SetOrganizationMemberDisabledRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizationService_ListSCIMTokens_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSCIMTokensRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizationServiceServer).ListSCIMTokens(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizationService_ListSCIMTokens_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizationServiceServer).ListSCIMTokens(ctx, req.(*ListSCIMTokensRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizationService_CreateSCIMToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSCIMTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizationServiceServer).CreateSCIMToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizationService_CreateSCIMToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizationServiceServer).CreateSCIMToken(ctx, req.(*CreateSCIMTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrganizationService_DeleteSCIMToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSCIMTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganizationServiceServer).DeleteSCIMToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganizationService_DeleteSCIMToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganizationServiceServer).DeleteSCIMToken(ctx, req.(*DeleteSCIMTokenRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -5540,6 +5688,22 @@ var OrganizationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateOrganizationMemberRole",
 			Handler:    _OrganizationService_UpdateOrganizationMemberRole_Handler,
+		},
+		{
+			MethodName: "SetOrganizationMemberDisabled",
+			Handler:    _OrganizationService_SetOrganizationMemberDisabled_Handler,
+		},
+		{
+			MethodName: "ListSCIMTokens",
+			Handler:    _OrganizationService_ListSCIMTokens_Handler,
+		},
+		{
+			MethodName: "CreateSCIMToken",
+			Handler:    _OrganizationService_CreateSCIMToken_Handler,
+		},
+		{
+			MethodName: "DeleteSCIMToken",
+			Handler:    _OrganizationService_DeleteSCIMToken_Handler,
 		},
 		{
 			MethodName: "JoinOrganization",

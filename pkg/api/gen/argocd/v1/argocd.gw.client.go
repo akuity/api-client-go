@@ -17,6 +17,14 @@ import (
 type ArgoCDServiceGatewayClient interface {
 	// Deprecated: use akuity.system.v1.SystemService.ListArgoCDVersions.
 	ListInstanceVersions(context.Context, *ListInstanceVersionsRequest) (*ListInstanceVersionsResponse, error)
+	// Lists the Argo CD versions an instance in the organization can run. Unlike
+	// akuity.system.v1.SystemService.ListArgoCDVersions, it lists only what the organization can
+	// run: in FIPS mode, only Akuity builds with an argocd-fips image.
+	ListOrganizationArgoCDVersions(context.Context, *ListOrganizationArgoCDVersionsRequest) (*ListOrganizationArgoCDVersionsResponse, error)
+	// Lists the tool versions an Argo CD instance in the organization can use. Unlike
+	// akuity.system.v1.SystemService.ListArgoCDToolVersions, it lists only what the organization
+	// can run: in FIPS mode, only kustomize versions with a FIPS build.
+	ListOrganizationInstanceToolVersions(context.Context, *ListOrganizationInstanceToolVersionsRequest) (*ListOrganizationInstanceToolVersionsResponse, error)
 	// Lists the Argo CD instances in an organization.
 	// Each instance includes its ID, name, hostname, version, cluster count, and health and reconciliation status.
 	ListInstances(context.Context, *ListInstancesRequest) (*ListInstancesResponse, error)
@@ -175,6 +183,21 @@ type argoCDServiceGatewayClient struct {
 func (c *argoCDServiceGatewayClient) ListInstanceVersions(ctx context.Context, req *ListInstanceVersionsRequest) (*ListInstanceVersionsResponse, error) {
 	gwReq := c.gwc.NewRequest("GET", "/api/v1/argocd/versions")
 	return gateway.DoRequest[ListInstanceVersionsResponse](ctx, gwReq)
+}
+
+func (c *argoCDServiceGatewayClient) ListOrganizationArgoCDVersions(ctx context.Context, req *ListOrganizationArgoCDVersionsRequest) (*ListOrganizationArgoCDVersionsResponse, error) {
+	gwReq := c.gwc.NewRequest("GET", "/api/v1/orgs/{organization_id}/argocd/versions")
+	gwReq.SetPathParam("organization_id", fmt.Sprintf("%v", req.OrganizationId))
+	return gateway.DoRequest[ListOrganizationArgoCDVersionsResponse](ctx, gwReq)
+}
+
+func (c *argoCDServiceGatewayClient) ListOrganizationInstanceToolVersions(ctx context.Context, req *ListOrganizationInstanceToolVersionsRequest) (*ListOrganizationInstanceToolVersionsResponse, error) {
+	gwReq := c.gwc.NewRequest("GET", "/api/v1/orgs/{organization_id}/argocd/tool-versions")
+	gwReq.SetPathParam("organization_id", fmt.Sprintf("%v", req.OrganizationId))
+	q := url.Values{}
+	q.Add("version", fmt.Sprintf("%v", req.Version))
+	gwReq.SetQueryParamsFromValues(q)
+	return gateway.DoRequest[ListOrganizationInstanceToolVersionsResponse](ctx, gwReq)
 }
 
 func (c *argoCDServiceGatewayClient) ListInstances(ctx context.Context, req *ListInstancesRequest) (*ListInstancesResponse, error) {
