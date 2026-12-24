@@ -31,6 +31,7 @@ const (
 	ExtensionService_ListAuditRecordForKargoProjects_FullMethodName             = "/akuity.extension.v1.ExtensionService/ListAuditRecordForKargoProjects"
 	ExtensionService_ListFreightHistory_FullMethodName                          = "/akuity.extension.v1.ExtensionService/ListFreightHistory"
 	ExtensionService_ListFreights_FullMethodName                                = "/akuity.extension.v1.ExtensionService/ListFreights"
+	ExtensionService_GetArchivedFreightHistory_FullMethodName                   = "/akuity.extension.v1.ExtensionService/GetArchivedFreightHistory"
 )
 
 // ExtensionServiceClient is the client API for ExtensionService service.
@@ -56,6 +57,7 @@ type ExtensionServiceClient interface {
 	ListAuditRecordForKargoProjects(ctx context.Context, in *ListAuditRecordForKargoProjectsRequest, opts ...grpc.CallOption) (*ListAuditRecordForKargoProjectsResponse, error)
 	ListFreightHistory(ctx context.Context, in *ListFreightHistoryRequest, opts ...grpc.CallOption) (*ListFreightHistoryResponse, error)
 	ListFreights(ctx context.Context, in *ListFreightsRequest, opts ...grpc.CallOption) (*ListFreightsResponse, error)
+	GetArchivedFreightHistory(ctx context.Context, in *GetArchivedFreightHistoryRequest, opts ...grpc.CallOption) (*GetArchivedFreightHistoryResponse, error)
 }
 
 type extensionServiceClient struct {
@@ -188,6 +190,15 @@ func (c *extensionServiceClient) ListFreights(ctx context.Context, in *ListFreig
 	return out, nil
 }
 
+func (c *extensionServiceClient) GetArchivedFreightHistory(ctx context.Context, in *GetArchivedFreightHistoryRequest, opts ...grpc.CallOption) (*GetArchivedFreightHistoryResponse, error) {
+	out := new(GetArchivedFreightHistoryResponse)
+	err := c.cc.Invoke(ctx, ExtensionService_GetArchivedFreightHistory_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ExtensionServiceServer is the server API for ExtensionService service.
 // All implementations must embed UnimplementedExtensionServiceServer
 // for forward compatibility
@@ -211,6 +222,7 @@ type ExtensionServiceServer interface {
 	ListAuditRecordForKargoProjects(context.Context, *ListAuditRecordForKargoProjectsRequest) (*ListAuditRecordForKargoProjectsResponse, error)
 	ListFreightHistory(context.Context, *ListFreightHistoryRequest) (*ListFreightHistoryResponse, error)
 	ListFreights(context.Context, *ListFreightsRequest) (*ListFreightsResponse, error)
+	GetArchivedFreightHistory(context.Context, *GetArchivedFreightHistoryRequest) (*GetArchivedFreightHistoryResponse, error)
 	mustEmbedUnimplementedExtensionServiceServer()
 }
 
@@ -250,6 +262,9 @@ func (UnimplementedExtensionServiceServer) ListFreightHistory(context.Context, *
 }
 func (UnimplementedExtensionServiceServer) ListFreights(context.Context, *ListFreightsRequest) (*ListFreightsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListFreights not implemented")
+}
+func (UnimplementedExtensionServiceServer) GetArchivedFreightHistory(context.Context, *GetArchivedFreightHistoryRequest) (*GetArchivedFreightHistoryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetArchivedFreightHistory not implemented")
 }
 func (UnimplementedExtensionServiceServer) mustEmbedUnimplementedExtensionServiceServer() {}
 
@@ -465,6 +480,24 @@ func _ExtensionService_ListFreights_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ExtensionService_GetArchivedFreightHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetArchivedFreightHistoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ExtensionServiceServer).GetArchivedFreightHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ExtensionService_GetArchivedFreightHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ExtensionServiceServer).GetArchivedFreightHistory(ctx, req.(*GetArchivedFreightHistoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ExtensionService_ServiceDesc is the grpc.ServiceDesc for ExtensionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -511,6 +544,10 @@ var ExtensionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListFreights",
 			Handler:    _ExtensionService_ListFreights_Handler,
+		},
+		{
+			MethodName: "GetArchivedFreightHistory",
+			Handler:    _ExtensionService_GetArchivedFreightHistory_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
